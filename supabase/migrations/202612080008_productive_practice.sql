@@ -45,7 +45,7 @@ begin
  return p_id;
 end $$;
 create table private.productive_daily(owner_id uuid references auth.users on delete cascade,day date,used int,primary key(owner_id,day));
-revoke all on function public.submit_productive(uuid,text,text) from public;
+revoke all on function public.submit_productive(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.submit_productive(uuid,text,text) to authenticated;
 create function public.claim_productive() returns setof public.productive_submissions language plpgsql security definer set search_path='' as $$
 begin
@@ -64,13 +64,13 @@ begin
  on conflict(month) do update set reserved=private.productive_usage.reserved+p_max where private.productive_usage.reserved+p_max<=p_cap;
  return found;
 end $$;
-revoke all on function public.claim_productive(), public.reserve_productive_cost(numeric,numeric) from public;
+revoke all on function public.claim_productive(), public.reserve_productive_cost(numeric,numeric) from public, anon, authenticated;
 grant execute on function public.claim_productive(), public.reserve_productive_cost(numeric,numeric) to service_role;
 grant select, update, delete on public.productive_submissions to service_role;
 create function public.delete_productive(p_id uuid) returns void language sql security definer set search_path='' as $$
  update public.productive_submissions set status='Deleting',lease=null where owner_id=auth.uid() and id=p_id
 $$;
-revoke all on function public.delete_productive(uuid) from public;
+revoke all on function public.delete_productive(uuid) from public, anon, authenticated;
 grant execute on function public.delete_productive(uuid) to authenticated;
 
 -- Uploads abandoned before final submission must also expire.
@@ -80,5 +80,8 @@ language sql stable security definer set search_path='' as $$
  and o.created_at<now()-interval '1 day' and not exists(
  select from public.productive_submissions s where s.audio_path=o.name) limit 50
 $$;
-revoke all on function public.productive_abandoned_audio() from public;
+revoke all on function public.productive_abandoned_audio() from public, anon, authenticated;
 grant execute on function public.productive_abandoned_audio() to service_role;
+alter table private.productive_usage enable row level security;
+alter table private.productive_daily enable row level security;
+alter table private.productive_settings enable row level security;
