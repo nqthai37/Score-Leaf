@@ -15,6 +15,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: node tests/productive.test.mjs
       - run: npm run legacy:build
       - run: npm run test:build
 

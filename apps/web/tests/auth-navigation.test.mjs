@@ -18,6 +18,9 @@ const { safeReturnPath, isProtectedPath, signInPath } = await import(
 test("all learning pages and nested attempts are protected, public routes stay public", () => {
   for (const path of [
     "/dashboard",
+    "/speaking",
+    "/writing",
+    "/settings/reset-password",
     "/plan",
     "/practice",
     "/practice/session",

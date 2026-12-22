@@ -44,6 +44,9 @@ try {
   assert.ok(ready, "Production server did not become ready: " + logs);
   const pages = [
     "/dashboard",
+    "/speaking",
+    "/writing",
+    "/settings/reset-password",
     "/plan",
     "/practice",
     "/practice/session?ids=23&kind=part&mode=learning",

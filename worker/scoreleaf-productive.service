@@ -1,0 +1,14 @@
+[Unit]
+Description=ScoreLeaf practice grading
+After=network-online.target
+[Service]
+User=scoreleaf
+WorkingDirectory=/opt/scoreleaf
+EnvironmentFile=/etc/scoreleaf-worker.env
+ExecStart=/usr/bin/node worker/productive.mjs
+Restart=always
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

@@ -2,6 +2,8 @@ export const navigation = [
   { href: "/dashboard", label: "Overview", icon: "overview" },
   { href: "/plan", label: "My study plan", icon: "plan" },
   { href: "/practice", label: "Practice by part", icon: "practice" },
+  { href: "/writing", label: "Writing", icon: "tests" },
+  { href: "/speaking", label: "Speaking", icon: "practice" },
   { href: "/tests", label: "Practice tests", icon: "tests" },
   { href: "/vocabulary", label: "Vocabulary", icon: "vocabulary" },
   { href: "/review", label: "Mistake notebook", icon: "review" },

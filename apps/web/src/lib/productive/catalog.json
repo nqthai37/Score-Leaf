@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "prompts": [
+    {
+      "id": "email-1",
+      "version": 1,
+      "kind": "email",
+      "skill": "writing",
+      "seconds": 600,
+      "prep": 0,
+      "prompt": "A customer received the wrong desk lamp. Apologize, explain how to return it and offer a replacement date."
+    },
+    {
+      "id": "email-2",
+      "version": 1,
+      "kind": "email",
+      "skill": "writing",
+      "seconds": 600,
+      "prep": 0,
+      "prompt": "A colleague asks to switch shifts on Friday. Respond to the request, explain your availability and propose a next step."
+    },
+    {
+      "id": "email-3",
+      "version": 1,
+      "kind": "email",
+      "skill": "writing",
+      "seconds": 600,
+      "prep": 0,
+      "prompt": "A visitor needs directions to your office. Give a route, state the arrival time and explain how to check in."
+    },
+    {
+      "id": "email-4",
+      "version": 1,
+      "kind": "email",
+      "skill": "writing",
+      "seconds": 600,
+      "prep": 0,
+      "prompt": "A supplier says your order will arrive late. Explain the impact, ask for a revised date and suggest an alternative."
+    },
+    {
+      "id": "email-5",
+      "version": 1,
+      "kind": "email",
+      "skill": "writing",
+      "seconds": 600,
+      "prep": 0,
+      "prompt": "A trainee asks about orientation. Describe the schedule, list what to bring and offer help."
+    },
+    {
+      "id": "essay-1",
+      "version": 1,
+      "kind": "essay",
+      "skill": "writing",
+      "seconds": 1800,
+      "prep": 0,
+      "prompt": "Should companies offer employees a four-day working week? Support your view with reasons and an example."
+    },
+    {
+      "id": "essay-2",
+      "version": 1,
+      "kind": "essay",
+      "skill": "writing",
+      "seconds": 1800,
+      "prep": 0,
+      "prompt": "Is mentoring more effective than classroom training for new employees? Explain your view."
+    },
+    {
+      "id": "essay-3",
+      "version": 1,
+      "kind": "essay",
+      "skill": "writing",
+      "seconds": 1800,
+      "prep": 0,
+      "prompt": "Should local governments invest more in public transport or parking? Support your choice."
+    },
+    {
+      "id": "essay-4",
+      "version": 1,
+      "kind": "essay",
+      "skill": "writing",
+      "seconds": 1800,
+      "prep": 0,
+      "prompt": "Is it better to specialize early or gain experience in several departments? Explain with examples."
+    },
+    {
+      "id": "essay-5",
+      "version": 1,
+      "kind": "essay",
+      "skill": "writing",
+      "seconds": 1800,
+      "prep": 0,
+      "prompt": "Should businesses repair equipment before replacing it? Discuss your position."
+    },
+    {
+      "id": "question-1",
+      "version": 1,
+      "kind": "question",
+      "skill": "speaking",
+      "seconds": 15,
+      "prep": 3,
+      "prompt": "How do you usually travel to work, and why?"
+    },
+    {
+      "id": "question-2",
+      "version": 1,
+      "kind": "question",
+      "skill": "speaking",
+      "seconds": 15,
+      "prep": 3,
+      "prompt": "What do you take to a team meeting?"
+    },
+    {
+      "id": "question-3",
+      "version": 1,
+      "kind": "question",
+      "skill": "speaking",
+      "seconds": 15,
+      "prep": 3,
+      "prompt": "Where do you prefer to eat lunch during a workday? Why?"
+    },
+    {
+      "id": "question-4",
+      "version": 1,
+      "kind": "question",
+      "skill": "speaking",
+      "seconds": 30,
+      "prep": 3,
+      "prompt": "Describe one change that would improve your workplace and explain its benefit."
+    },
+    {
+      "id": "question-5",
+      "version": 1,
+      "kind": "question",
+      "skill": "speaking",
+      "seconds": 30,
+      "prep": 3,
+      "prompt": "Tell a colleague how you organize a busy day. Give an example."
+    },
+    {
+      "id": "opinion-1",
+      "version": 1,
+      "kind": "opinion",
+      "skill": "speaking",
+      "seconds": 60,
+      "prep": 45,
+      "prompt": "Should teams meet in person every week? Give a reason and an example."
+    },
+    {
+      "id": "opinion-2",
+      "version": 1,
+      "kind": "opinion",
+      "skill": "speaking",
+      "seconds": 60,
+      "prep": 45,
+      "prompt": "Would you prefer a higher salary or a shorter commute? Explain your choice."
+    },
+    {
+      "id": "opinion-3",
+      "version": 1,
+      "kind": "opinion",
+      "skill": "speaking",
+      "seconds": 60,
+      "prep": 45,
+      "prompt": "Should employers pay for language classes? Support your opinion."
+    },
+    {
+      "id": "opinion-4",
+      "version": 1,
+      "kind": "opinion",
+      "skill": "speaking",
+      "seconds": 60,
+      "prep": 45,
+      "prompt": "Is customer feedback more useful than sales figures when improving a product? Why?"
+    },
+    {
+      "id": "opinion-5",
+      "version": 1,
+      "kind": "opinion",
+      "skill": "speaking",
+      "seconds": 60,
+      "prep": 45,
+      "prompt": "Do you prefer learning a new skill alone or with a colleague? Explain."
+    }
+  ],
+  "rubric": {
+    "email": [
+      [
+        "Requests answered",
+        40
+      ],
+      [
+        "Organization and tone",
+        20
+      ],
+      [
+        "Grammar",
+        25
+      ],
+      [
+        "Vocabulary",
+        15
+      ]
+    ],
+    "essay": [
+      [
+        "Argument and support",
+        35
+      ],
+      [
+        "Organization",
+        25
+      ],
+      [
+        "Grammar",
+        25
+      ],
+      [
+        "Vocabulary",
+        15
+      ]
+    ],
+    "question": [
+      [
+        "Relevance and completeness",
+        45
+      ],
+      [
+        "Coherence",
+        15
+      ],
+      [
+        "Grammar",
+        20
+      ],
+      [
+        "Vocabulary",
+        20
+      ]
+    ],
+    "opinion": [
+      [
+        "Position and reasons",
+        40
+      ],
+      [
+        "Coherence",
+        20
+      ],
+      [
+        "Grammar",
+        20
+      ],
+      [
+        "Vocabulary",
+        20
+      ]
+    ]
+  },
+  "levels": [
+    "No evidence",
+    "Limited",
+    "Partially effective",
+    "Effective",
+    "Consistently clear and complete"
+  ],
+  "anchors": {
+    "Requests answered": "Count the requested actions. Two of three clearly answered normally earns 2; all three clear earns at least 3.",
+    "Argument and support": "A stated opinion alone earns 1; explained reasons earn 3; well-developed reasons with specific evidence earn 4.",
+    "Relevance and completeness": "Judge the requested information against the time allowed. A brief but complete answer can earn 4.",
+    "Position and reasons": "Look for an identifiable position, a relevant reason and development or example.",
+    "Organization and tone": "Assess sequence, professional courtesy and a clear next step.",
+    "Organization": "Assess logical progression between claim, reasons and conclusion.",
+    "Coherence": "Assess logical links between spoken ideas, allowing natural spoken phrasing.",
+    "Grammar": "Judge whether structures convey the intended meaning; ignore transcription punctuation in speech.",
+    "Vocabulary": "Reward precise and appropriate words for the task."
+  }
+}

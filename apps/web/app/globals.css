@@ -612,3 +612,5 @@ html {
     padding: 0;
   }
 }
+
+.studio {max-width:52rem;margin:auto}.studio article {margin:1rem 0;padding:1.25rem;border:1px solid #cfddd1;border-radius:14px;background:white}.studio button,.studio select {padding:.6rem;margin:.25rem;border-radius:8px}.studio label,.studio textarea,.studio audio {display:block;width:100%}.studio textarea {padding:.8rem;font:inherit}.studio p {margin:.8rem 0;white-space:pre-wrap}.studio h2 {margin:1rem 0}

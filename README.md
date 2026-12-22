@@ -1,6 +1,6 @@
 # ScoreLeaf
 
-A personal TOEIC Listening & Reading practice app for building a consistent study routine over **4, 8 or 12 weeks**. It combines original practice questions, recorded conversations, spaced mistake review and progress tracking in one study space.
+A personal TOEIC practice app for building a consistent study routine over **4, 8 or 12 weeks**. It combines original practice questions, recorded conversations, spaced mistake review and progress tracking in one study space.
 
 **[Try the live app](https://scoreleaf.vercel.app)** · [Source code](https://github.com/nqthai37/Score-Leaf) · [Development & deployment](docs/DEPLOYMENT.md)
 
@@ -18,6 +18,12 @@ The English welcome page introduces the app beside an email/password **sign-in a
 - **Keep your work:** resume a saved session, sign in with email and password (or an email link), synchronize account progress and export or merge backups. Earlier device-only progress can still be imported explicitly after signing in.
 - **Keep your daily flame:** open your avatar to see your display name, preparation day and consecutive login streak, with one daily flame animation per account.
 - **Understand your progress:** view first answers, repeated practice, spaced recall and estimated active study time separately.
+
+## Speaking and Writing
+
+Signed-in learners can work through 10 speaking and 10 writing prompts. Record and replay an answer, or draft an email or opinion essay with a timer and word count. Each task includes weighted criteria for self-review. Writing drafts stay in the current browser. Recordings are temporary until you switch prompts or leave the page.
+
+Cloud grading is an invitation-only beta with a separate deployment switch. The [worker setup guide](worker/README.md) covers the private audio bucket, local Whisper transcription, grading queue and evaluation requirements.
 
 ## Built with
 

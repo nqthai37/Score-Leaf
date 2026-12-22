@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+const db=new PGlite();
+const owner='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa';
+const other='bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb';
+const job='cccccccc-cccc-4ccc-cccc-cccccccccccc';
+try {
+ await db.exec(`create role anon;create role authenticated;create role service_role;
+ create schema private;create schema auth;create schema storage;
+ create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql as $$select current_setting('test.owner')::uuid$$;
+ create function auth.jwt() returns jsonb language sql as $$select current_setting('test.claims')::jsonb$$;
+ create table storage.objects(bucket_id text,name text,created_at timestamptz default now());
+ create table storage.buckets(id text,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+ grant usage on schema auth to authenticated;`);
+ await db.exec(await readFile(new URL('../supabase/migrations/202612080008_productive_practice.sql',import.meta.url),'utf8'));
+ await db.query('insert into auth.users values($1),($2)',[owner,other]);
+ await db.query("select set_config('test.owner',$1,false),set_config('test.claims','{}',false)",[owner]);
+ await db.exec('set role authenticated');
+ const submit=(id,task='email-1')=>db.query("select public.submit_productive($1,$2,'My reply')",[id,task]);
+ await assert.rejects(submit(job),/Invitation/);
+ await db.query("select set_config('test.claims',$1,false)",[JSON.stringify({app_metadata:{productive_beta:true}})]);
+ await submit(job);await submit(job);
+ await assert.rejects(submit(other),/already processing/);
+ await assert.rejects(db.exec('select public.claim_productive()'),/permission denied/);
+ await db.query("select set_config('test.owner',$1,false)",[other]);
+ assert.equal((await db.exec('select id from public.productive_submissions'))[0].rows.length,0);
+ await db.exec('reset role');
+ assert.equal((await db.exec('select * from public.claim_productive()'))[0].rows[0].status,'Grading');
+ assert.equal((await db.exec('select * from public.claim_productive()'))[0].rows.length,0);
+ console.log('PASS: invitation, account isolation, duplicate submission, quota and exclusive job claim');
+} finally {await db.close();}

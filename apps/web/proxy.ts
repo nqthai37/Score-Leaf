@@ -2,8 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseUrl, supabaseKey } from "./src/lib/supabase/config";
 import { isProtectedPath, signInPath } from "./src/lib/auth-navigation";
-import { formerHostRedirect } from "./src/lib/site-url";
+import { authOriginRedirect, formerHostRedirect } from "./src/lib/site-url";
 export async function proxy(request: NextRequest) {
+  if (["/", "/login"].includes(request.nextUrl.pathname) &&
+      ["localhost", "127.0.0.1"].includes(request.nextUrl.hostname) && request.nextUrl.port === "3001" &&
+      !request.nextUrl.searchParams.has("code") && !request.nextUrl.searchParams.has("token_hash")) {
+    const destination = authOriginRedirect(request.nextUrl.origin, request.nextUrl.searchParams.get("next") ?? "/dashboard");
+    if (destination) return NextResponse.redirect(destination, 307);
+  }
   const canonical = formerHostRedirect(request.url);
   if (canonical) return NextResponse.redirect(canonical, 308);
   let response = NextResponse.next({ request });
@@ -41,6 +47,8 @@ export const config = {
     "/dashboard/:path*",
     "/plan/:path*",
     "/practice/:path*",
+    "/writing/:path*",
+    "/speaking/:path*",
     "/tests/:path*",
     "/review/:path*",
     "/vocabulary/:path*",

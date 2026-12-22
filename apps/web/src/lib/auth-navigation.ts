@@ -2,6 +2,8 @@ const protectedRoots = [
   "/dashboard",
   "/plan",
   "/practice",
+  "/writing",
+  "/speaking",
   "/tests",
   "/review",
   "/vocabulary",

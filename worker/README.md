@@ -1,0 +1,12 @@
+# Productive practice beta
+Speaking and Writing self-practice is available to signed-in users. Apply migration 008 after existing Supabase migrations. Once the worker is healthy, set PRODUCTIVE_GRADING=enabled in the Vercel server environment and redeploy apps/web. In Supabase Auth, add the boolean productive_beta=true to invited users' **app_metadata** using an administrator context. Refresh their sessions. Never use editable user_metadata for this flag.
+
+Install Node 22, ffmpeg, ffprobe and whisper.cpp (whisper-cli) on the Linux VPS. Put base.en weights on disk. Install root package dependencies with npm ci in /opt/scoreleaf. Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, OPENAI_API_KEY and WHISPER_MODEL (absolute model path) in /etc/scoreleaf-worker.env, accessible only to the service administrator. Install the included systemd service under a dedicated scoreleaf user with read access to the checkout and model. Start and enable the unit. No inbound worker endpoint is needed.
+
+The queue is a Postgres submission table claimed with SKIP LOCKED. The browser polls its own rows. Two submissions per UTC day and one processing submission per owner. The monthly ledger reserves USD 0.05 per grading call, retries included, with a USD 5 cap. This conservative reservation is not an invoice. Recheck token pricing before changing the pinned model. To resume Budget paused submissions after a new month, an administrator can reset their status to Queued and attempts to zero. Failed jobs may be requeued the same way after resolving their cause. The worker removes expired recordings and processes deletion requests once per minute while online.
+
+Pause new submissions with `update private.productive_settings set accepting=false where singleton`. History stays readable. Abandoned uploads are removed after one day.
+
+Before inviting learners, compare 24 independently human-scored samples (six per task) and test real microphone capture on iOS Safari, Chrome and Edge. Record agreement within 10 points, incorrect evidence, transcript accuracy and p90 turnaround; target 80% agreement, zero incorrect quotations and p90 under 120 seconds on an empty queue. Do not use model-generated reference scores as independent labels. Review the provider's data retention settings before inviting testers.
+
+Run node tests/productive.test.mjs from the root for the isolated PostgreSQL smoke test. It uses mock Auth and Storage schemas. Hosted Storage and actual AI calls require configured staging credentials.
