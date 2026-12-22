@@ -129,7 +129,7 @@ try {
   );
   assert.equal(
     new URL(callback.headers.get("location"), origin).search,
-    "?signin=error",
+    "?signin=error&next=%2Fdashboard",
   );
   assert.match(callback.headers.get("cache-control"), /no-store/);
   assert.equal(callback.headers.get("referrer-policy"), "no-referrer");

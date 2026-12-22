@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useStudy } from "./study-provider";
-export function PasswordSettings() {
+export function PasswordSettings({ recovery = false }: { recovery?: boolean } = {}) {
   const { user, setNotice } = useStudy(),
     [password, setPassword] = useState(""),
     [confirm, setConfirm] = useState(""),
@@ -11,10 +11,9 @@ export function PasswordSettings() {
   if (!user) return null;
   return (
     <section className="panel daily-card">
-      <h2>Sign-in password</h2>
+      <h2>{recovery ? "Reset your password" : "Sign-in password"}</h2>
       <p>
-        Previously used an email link? Set a password to sign in directly next
-        time.
+        {recovery ? "Choose a new password for your account." : "Previously used an email link? Set a password to sign in directly next time."}
       </p>
       <form
         onSubmit={async (e) => {

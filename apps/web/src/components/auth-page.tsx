@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useStudy } from "./study-provider";
 import { authCallbackUrl, authOriginRedirect } from "@/lib/site-url";
@@ -9,7 +9,8 @@ export function AuthPage({
   nextPath = "/dashboard",
   signInError = false,
 }: { nextPath?: string; signInError?: boolean } = {}) {
-  const [mode, setMode] = useState<"login" | "register">("login"),
+  const pending = useRef(false);
+  const [mode, setMode] = useState<"login" | "register" | "recover">(signInError && nextPath === "/settings/reset-password" ? "recover" : "login"),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [confirm, setConfirm] = useState(""),
@@ -17,25 +18,52 @@ export function AuthPage({
     [message, setMessage] = useState(""),
     [error, setError] = useState(
       signInError
-        ? "Your sign-in link is invalid or has expired. Please sign in again."
+        ? "This email link has expired, was already used, or was opened in a different browser. Request a fresh link and open it in the browser where you requested it."
         : "",
     ),
+    [resend, setResend] = useState(false),
     [client] = useState(createClient),
     { user, ready } = useStudy(),
     router = useRouter();
   useEffect(() => {
     if (ready && user) router.replace(nextPath);
   }, [ready, user, router, nextPath]);
-  function switchMode(next: "login" | "register") {
+  function switchMode(next: "login" | "register" | "recover") {
     setMode(next);
+    setResend(false);
     setMessage("");
     setError("");
     setPassword("");
     setConfirm("");
   }
+  function editEmail(value: string) {
+    setEmail(value);
+    setMessage("");
+    setError("");
+    setResend(false);
+  }
+  function showError(reason: unknown) {
+    const failure = reason as { code?: string; status?: number; message?: string } | null;
+    const detail = failure?.message ?? "";
+    if (failure?.code === "email_not_confirmed" || /email not confirmed/i.test(detail)) {
+      setResend(true);
+      setError("Confirm your email before signing in. You can request a new confirmation below.");
+    } else if (failure?.status === 429 || /rate_limit/.test(failure?.code ?? "") || /rate limit/i.test(detail)) {
+      const wait = detail.match(/(\d+)\s*(seconds?|minutes?|hours?)/i);
+      setError(wait ? `Too many requests. Try again in ${wait[0]}.` : "Too many requests. Wait before trying again, and check your inbox for an earlier email.");
+    } else if (failure?.code === "invalid_credentials" || /invalid login credentials/i.test(detail)) {
+      setError("Your email or password is incorrect. Try again or choose Forgot password.");
+    } else if (/error sending/i.test(detail)) {
+      setError("We couldn't send the email. Try again later or contact support if the problem continues.");
+    } else if (/already registered/i.test(detail)) {
+      setError("Try signing in or choose Forgot password to recover your account.");
+    } else {
+      setError(detail || "Unable to connect. Please try again.");
+    }
+  }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (pending.current) return;
     const destination = authOriginRedirect(location.origin, nextPath);
     if (destination) {
       window.location.replace(destination);
@@ -43,13 +71,21 @@ export function AuthPage({
     }
     setError("");
     setMessage("");
+    if (mode === "register" && resend) return;
     if (mode === "register" && password !== confirm) {
       setError("Passwords do not match.");
       return;
     }
+    pending.current = true;
     setBusy(true);
     try {
-      if (mode === "login") {
+      if (mode === "recover") {
+        const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: authCallbackUrl(location.origin, "/settings/reset-password"),
+        });
+        if (error) throw error;
+        setMessage("If your account exists, open the password reset email in this browser.");
+      } else if (mode === "login") {
         const { error } = await client.auth.signInWithPassword({
           email: email.trim(),
           password,
@@ -71,37 +107,44 @@ export function AuthPage({
           router.refresh();
         } else {
           setMessage(
-            "Check your email to confirm your account, then sign in. If you already have an account, use the Sign in tab.",
+            `Check the inbox and spam folder for ${email.trim()}. If this is a new account, open the confirmation link in this browser. Already registered? Sign in or reset your password.`,
           );
+          setResend(true);
           setPassword("");
           setConfirm("");
         }
       }
     } catch (err) {
-      const text = err instanceof Error ? err.message : "";
-      setError(
-        /Invalid login credentials/i.test(text)
-          ? "Your email or password is incorrect."
-          : /Email not confirmed/i.test(text)
-            ? "Please confirm your email before signing in."
-            : /rate limit/i.test(text)
-              ? "Too many attempts. Please try again in a few minutes."
-              : /already registered/i.test(text)
-                ? "This email already has an account. Please sign in."
-                : text || "Unable to connect. Please try again.",
-      );
+      showError(err);
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }
+  async function resendConfirmation() {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const { error } = await client.auth.resend({ type: "signup", email: email.trim(),
+        options: { emailRedirectTo: authCallbackUrl(location.origin, nextPath) } });
+      if (error) throw error;
+      setMessage(`Confirmation requested for ${email.trim()}. Check your inbox and spam folder, then open the latest link in this browser.`);
+    } catch (e) {
+      showError(e);
+    } finally { pending.current = false; setBusy(false); }
+  }
   async function sendLink(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (pending.current) return;
     const destination = authOriginRedirect(location.origin, nextPath);
     if (destination) {
       window.location.replace(destination);
       return;
     }
+    pending.current = true;
     setBusy(true);
     setError("");
     setMessage("");
@@ -109,18 +152,16 @@ export function AuthPage({
       const { error } = await client.auth.signInWithOtp({
         email: email.trim(),
         options: {
+          shouldCreateUser: false,
           emailRedirectTo: authCallbackUrl(location.origin, nextPath),
         },
       });
       if (error) throw error;
       setMessage("Check your email and open the sign-in link in this browser.");
     } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Unable to send a sign-in link. Please try again.",
-      );
+      showError(error);
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }
@@ -188,10 +229,10 @@ export function AuthPage({
         <div className="auth-form-card">
           <span className="auth-step">YOUR PERSONAL STUDY SPACE</span>
           <h2>
-            {mode === "login" ? "Welcome back." : "Start your next chapter."}
+            {mode === "recover" ? "Reset your password" : mode === "login" ? "Welcome back." : "Start your next chapter."}
           </h2>
           <p className="auth-description">
-            {mode === "login"
+            {mode === "recover" ? "Enter your account email to request a reset link." : mode === "login"
               ? "Sign in to continue where you left off."
               : "Create an account to save your progress and build a lasting study habit."}
           </p>
@@ -233,12 +274,12 @@ export function AuthPage({
                   autoComplete="email"
                   placeholder="you@example.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => editEmail(e.target.value)}
                   required
                   disabled={busy}
                 />
               </label>
-              <label htmlFor="auth-password">
+              {mode !== "recover" && !(mode === "register" && resend) && <label htmlFor="auth-password">
                 Password
                 <input
                   id="auth-password"
@@ -258,8 +299,8 @@ export function AuthPage({
                   required
                   disabled={busy}
                 />
-              </label>
-              {mode === "register" && (
+              </label>}
+              {mode === "register" && !resend && (
                 <label htmlFor="auth-confirm">
                   Confirm password
                   <input
@@ -286,22 +327,24 @@ export function AuthPage({
                   {message}
                 </p>
               )}
-              <button
+              {!(mode === "register" && resend) && <button
                 className="primary auth-submit"
                 type="submit"
-                disabled={busy || !ready}
+                disabled={busy}
               >
                 {busy
                   ? "Please wait…"
                   : mode === "login"
                     ? "Sign in →"
-                    : "Create account →"}
-              </button>
+                    : mode === "recover" ? "Send password reset link" : "Create account →"}
+              </button>}
             </form>
+            {resend && <button type="button" className="text-btn" disabled={busy} onClick={resendConfirmation}>Resend confirmation email</button>}
+            {mode !== "recover" && <button type="button" className="text-btn" disabled={busy} onClick={() => switchMode("recover")}>Forgot password?</button>}
           </div>
           {mode === "register" && (
             <p className="auth-email-note">
-              You will receive a confirmation email before getting started.
+              New accounts require email confirmation. Open the confirmation link in this browser.
             </p>
           )}
           <details className="auth-magic">
@@ -318,7 +361,7 @@ export function AuthPage({
                   type="email"
                   autoComplete="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => editEmail(e.target.value)}
                   required
                   disabled={busy}
                 />
@@ -326,7 +369,7 @@ export function AuthPage({
               <button
                 type="submit"
                 className="secondary"
-                disabled={busy || !ready}
+                disabled={busy}
               >
                 {busy ? "Sending…" : "Email me a sign-in link"}
               </button>

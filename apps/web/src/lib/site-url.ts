@@ -14,7 +14,7 @@ export function authOrigin(origin: string) {
       ["http:", "https:"].includes(url.protocol) &&
       ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
     )
-      return url.origin;
+      return url.port === "3001" ? url.protocol + "//" + url.hostname + ":3000" : url.origin;
   } catch {
     /* Unknown origins always use production. */
   }
@@ -35,7 +35,7 @@ export function authOriginRedirect(origin: string, next = "/dashboard") {
   } catch {
     /* Use the canonical sign-in page. */
   }
-  const url = new URL("/login", APP_ORIGIN);
+  const url = new URL("/login", authOrigin(origin));
   url.searchParams.set("next", safeReturnPath(next));
   return url.href;
 }
