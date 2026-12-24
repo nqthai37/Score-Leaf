@@ -12,7 +12,7 @@ export default async function Page({
   return (
     <AuthPage
       nextPath={safeReturnPath(params.next)}
-      signInError={params.signin === "error"}
+      signInError={["expired", "browser", "error"].includes(params.signin ?? "") ? params.signin : undefined}
     />
   );
 }

@@ -10,10 +10,10 @@ const bundle = await build({
     b.onResolve({filter: /^(next\/server|@\/lib\/supabase\/server)$/}, a => ({path:a.path, namespace:"mock"}));
     b.onLoad({filter:/.*/,namespace:"mock"}, a => ({contents:a.path==="next/server"
       ? "export const NextResponse={redirect:(url,status)=>new Response(null,{status,headers:{location:String(url)}})}"
-      : "export const createClient=async()=>({auth:{exchangeCodeForSession:(...args)=>globalThis.exchange(...args)}})"}));
+      : "export const createClient=async()=>({auth:{verifyOtp:args=>globalThis.verify(args),exchangeCodeForSession:(...args)=>globalThis.exchange(...args)}})"}));
   }}],
 });
-const {GET}=await import("data:text/javascript;base64,"+Buffer.from(bundle.outputFiles[0].text).toString("base64"));
+const {GET,POST}=await import("data:text/javascript;base64,"+Buffer.from(bundle.outputFiles[0].text).toString("base64"));
 test("confirmation, recovery and expired callback links", async()=>{
   for(const [response,destination] of [
     [{data:{redirectType:null},error:null},"/review"],
@@ -36,4 +36,30 @@ test("an expired recovery link opens the form for requesting another", async () 
   assert.equal(target.pathname, "/login");
   assert.equal(target.searchParams.get("next"), "/settings/reset-password");
   assert.equal(target.searchParams.get("signin"), "error");
+});
+
+test("email links work in a fresh browser and previews do not redeem them", async () => {
+  const origin = "https://scoreleaf.vercel.app";
+  const url = new URL("/auth/callback", origin);
+  const form = new URLSearchParams({type:"signup",token_hash:"example",next:"/review"});
+  url.search = form.toString();
+  const landing = await GET({url:url.href,nextUrl:url});
+  assert.match(await landing.text(), /method="post"/);
+  const submit = (from = origin) => POST({
+    url:url.href, nextUrl:url, headers:new Headers({origin:from}), formData:async()=>form,
+  });
+  assert.equal((await submit("https://example.com")).status,403);
+  globalThis.verify = args => {
+    assert.equal(args.type, form.get("type"));
+    assert.equal(args.token_hash,"example");
+    return {data:{session:{}},error:null};
+  };
+  assert.match(await (await submit()).text(), /Email confirmed/);
+  form.set("type","magiclink");
+  assert.equal((await submit()).headers.get("location"),origin+"/review");
+  form.set("type","recovery");
+  assert.equal((await submit()).headers.get("location"),origin+"/settings/reset-password");
+  globalThis.verify = () => ({data:{},error:{code:"otp_expired"}});
+  assert.equal((await submit()).headers.get("location"),origin+"/login?signin=expired&next=%2Fsettings%2Freset-password");
+  delete globalThis.verify;
 });

@@ -64,4 +64,14 @@ npm run pages:bridge
 node --test tests/pages-bridge.test.mjs
 ```
 
-Hosted authentication needs the owner to open an email link in the same browser. Automated database tests cover two synthetic users, anonymous requests, ownership, RLS, revisions and grading; they do not replace an end-to-end hosted email login on two real accounts.
+### Cross-browser email verification
+
+In Supabase Authentication → Emails, configure the following HTML link for Confirm signup. Use the same link with `type=magiclink` for Magic Link and `type=recovery` for Reset Password. Adjust the link text for each action.
+
+```html
+<a href="https://scoreleaf.vercel.app/auth/callback?type=signup&amp;token_hash={{ .TokenHash }}&amp;redirect_to={{ .RedirectTo }}">Confirm your ScoreLeaf email</a>
+```
+
+The fixed host sends all three flows to production, including requests from local builds using this Supabase project. Use a separate Supabase project and matching host for isolated staging. GET shows a confirmation button so a link preview cannot redeem the token. POST verifies it and signs in the browser that clicked the button. Older PKCE links may still require the original browser. Request a fresh email when testing template changes.
+
+Test with a separate account and a fresh browser session. Check that signup reaches the dashboard, replay fails, recovery opens the password form, and only the new password works after reset. Also test magic-link sign-in. Automated database tests cover two synthetic users, anonymous requests, ownership, RLS, revisions and grading.

@@ -880,7 +880,7 @@ export function Settings() {
               Email me a sign-in link
             </button>
             <p className="note">
-              Open the email in this browser to finish secure sign-in. Your
+              Open the email to finish secure sign-in. Your
               guest progress stays separate.
             </p>
             <Link className="link" href="/">

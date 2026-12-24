@@ -332,7 +332,7 @@ export function StudyProvider({ children }: { children: ReactNode }) {
         return;
       }
       await repo.signIn(email, authCallbackUrl(location.origin, "/settings"));
-      setNotice("Check your email. Open the sign-in link in this browser.");
+      setNotice("Check your email. Open the sign-in link on the device you want to use.");
     },
     signout: async () => {
       if (syncRef.current?.pending && !(await syncRef.current.flush()))

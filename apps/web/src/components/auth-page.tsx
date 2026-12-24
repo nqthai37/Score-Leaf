@@ -7,8 +7,8 @@ import { useStudy } from "./study-provider";
 import { authCallbackUrl, authOriginRedirect } from "@/lib/site-url";
 export function AuthPage({
   nextPath = "/dashboard",
-  signInError = false,
-}: { nextPath?: string; signInError?: boolean } = {}) {
+  signInError,
+}: { nextPath?: string; signInError?: string } = {}) {
   const pending = useRef(false);
   const [mode, setMode] = useState<"login" | "register" | "recover">(signInError && nextPath === "/settings/reset-password" ? "recover" : "login"),
     [email, setEmail] = useState(""),
@@ -17,8 +17,12 @@ export function AuthPage({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
     [error, setError] = useState(
-      signInError
-        ? "This email link has expired, was already used, or was opened in a different browser. Request a fresh link and open it in the browser where you requested it."
+      signInError === "expired"
+        ? "This link has expired or was already used. Sign in with your password or request a new link."
+        : signInError === "browser"
+        ? "This older link needs the original browser. Request a new link to continue here."
+        : signInError
+        ? "We could not verify this link. Sign in with your password or request a new link."
         : "",
     ),
     [resend, setResend] = useState(false),
@@ -84,7 +88,7 @@ export function AuthPage({
           redirectTo: authCallbackUrl(location.origin, "/settings/reset-password"),
         });
         if (error) throw error;
-        setMessage("If your account exists, open the password reset email in this browser.");
+        setMessage("If your account exists, open the password reset email.");
       } else if (mode === "login") {
         const { error } = await client.auth.signInWithPassword({
           email: email.trim(),
@@ -107,7 +111,7 @@ export function AuthPage({
           router.refresh();
         } else {
           setMessage(
-            `Check the inbox and spam folder for ${email.trim()}. If this is a new account, open the confirmation link in this browser. Already registered? Sign in or reset your password.`,
+            `Check the inbox and spam folder for ${email.trim()}. If this is a new account, open the confirmation link. Already registered? Sign in or reset your password.`,
           );
           setResend(true);
           setPassword("");
@@ -131,7 +135,7 @@ export function AuthPage({
       const { error } = await client.auth.resend({ type: "signup", email: email.trim(),
         options: { emailRedirectTo: authCallbackUrl(location.origin, nextPath) } });
       if (error) throw error;
-      setMessage(`Confirmation requested for ${email.trim()}. Check your inbox and spam folder, then open the latest link in this browser.`);
+      setMessage(`Confirmation requested for ${email.trim()}. Check your inbox and spam folder, then open the latest link.`);
     } catch (e) {
       showError(e);
     } finally { pending.current = false; setBusy(false); }
@@ -157,7 +161,7 @@ export function AuthPage({
         },
       });
       if (error) throw error;
-      setMessage("Check your email and open the sign-in link in this browser.");
+      setMessage("Check your email and open the sign-in link.");
     } catch (error) {
       showError(error);
     } finally {
@@ -344,13 +348,13 @@ export function AuthPage({
           </div>
           {mode === "register" && (
             <p className="auth-email-note">
-              New accounts require email confirmation. Open the confirmation link in this browser.
+              New accounts require email confirmation. You can confirm on another device.
             </p>
           )}
           <details className="auth-magic">
             <summary>Sign in with an email link instead</summary>
             <p>
-              Open the link in this browser. You can set a password in Settings
+              You can set a password in Settings
               after signing in.
             </p>
             <form onSubmit={sendLink}>
