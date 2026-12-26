@@ -45,7 +45,8 @@ function page(title: string, content: string) {
     main{max-width:440px;margin:auto;padding:32px;background:white;border:1px solid #d3e1d4;border-radius:20px}
     h1{font-size:28px;line-height:1.2}button,a{display:inline-block;background:#176144;color:white;padding:12px 20px;font:inherit;border:0;border-radius:10px;cursor:pointer;text-decoration:none}
     </style></head><body><main><strong>ScoreLeaf</strong><h1>${title}</h1>${content}</main></body></html>`, {
-    headers: { ...headers, "Content-Type": "text/html; charset=utf-8",
+    // Keep Origin on same-site form POSTs without sending the URL's token in Referer.
+    headers: { ...headers, "Referrer-Policy": "strict-origin", "Content-Type": "text/html; charset=utf-8",
       "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'" },
   });
 }

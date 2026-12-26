@@ -44,11 +44,13 @@ test("email links work in a fresh browser and previews do not redeem them", asyn
   const form = new URLSearchParams({type:"signup",token_hash:"example",next:"/review"});
   url.search = form.toString();
   const landing = await GET({url:url.href,nextUrl:url});
+  assert.equal(landing.headers.get("referrer-policy"), "strict-origin");
   assert.match(await landing.text(), /method="post"/);
   const submit = (from = origin) => POST({
     url:url.href, nextUrl:url, headers:new Headers({origin:from}), formData:async()=>form,
   });
   assert.equal((await submit("https://example.com")).status,403);
+  assert.equal((await submit("null")).status,403);
   globalThis.verify = args => {
     assert.equal(args.type, form.get("type"));
     assert.equal(args.token_hash,"example");
