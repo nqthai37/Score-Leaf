@@ -73,7 +73,7 @@ try {
         const location = new URL(response.headers.get("location"), origin);
         assert.equal(location.origin, new URL(origin).origin);
         assert.equal(location.pathname, "/login");
-        assert.equal(location.searchParams.get("next"), path);
+        assert.equal(location.searchParams.get("next"), path === "/settings/reset-password" ? "/dashboard" : path);
         assert.match(
           response.headers.get("cache-control"),
           /private.*no-store/,

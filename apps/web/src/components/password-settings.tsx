@@ -1,13 +1,22 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useStudy } from "./study-provider";
 export function PasswordSettings({ recovery = false }: { recovery?: boolean } = {}) {
-  const { user, setNotice } = useStudy(),
+  const { user } = useStudy(),
+    router = useRouter(),
+    [updated, setUpdated] = useState(false),
+    [failure, setFailure] = useState(""),
     [password, setPassword] = useState(""),
     [confirm, setConfirm] = useState(""),
     [busy, setBusy] = useState(false),
     [client] = useState(createClient);
+  useEffect(() => {
+    if (!updated || !user) return;
+    const timer = window.setTimeout(() => router.replace("/dashboard"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [updated, user, router]);
   if (!user) return null;
   return (
     <section className="panel daily-card">
@@ -15,24 +24,28 @@ export function PasswordSettings({ recovery = false }: { recovery?: boolean } = 
       <p>
         {recovery ? "Choose a new password for your account." : "Previously used an email link? Set a password to sign in directly next time."}
       </p>
-      <form
+      {updated ? (
+        <p role="status">
+          <strong>Password updated successfully.</strong> Taking you to your dashboard…
+        </p>
+      ) : <form
         onSubmit={async (e) => {
           e.preventDefault();
+          if (busy) return;
           if (password !== confirm) {
-            setNotice("Passwords do not match.");
+            setFailure("Passwords do not match.");
             return;
           }
+          setFailure("");
           setBusy(true);
           try {
             const { error } = await client.auth.updateUser({ password });
             if (error) throw error;
             setPassword("");
             setConfirm("");
-            setNotice(
-              "Password updated. You can now sign in with your email and password.",
-            );
+            setUpdated(true);
           } catch (error) {
-            setNotice(
+            setFailure(
               error instanceof Error
                 ? error.message
                 : "Unable to update your password.",
@@ -68,10 +81,11 @@ export function PasswordSettings({ recovery = false }: { recovery?: boolean } = 
             />
           </label>
         </div>
+        {failure && <p role="alert">{failure}</p>}
         <button className="primary" type="submit" disabled={busy}>
           {busy ? "Saving…" : "Save password"}
         </button>
-      </form>
+      </form>}
     </section>
   );
 }

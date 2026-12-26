@@ -38,6 +38,11 @@ export function safeReturnPath(value: unknown): string {
     return "/dashboard";
   }
 }
+// Only an explicit recovery callback should open the password reset form.
+export function afterSignInPath(value: unknown) {
+  const path = safeReturnPath(value);
+  return /^\/settings\/reset-password(?:[/?]|$)/.test(path) ? "/dashboard" : path;
+}
 export function signInPath(returnTo: string) {
-  return "/login?" + new URLSearchParams({ next: safeReturnPath(returnTo) });
+  return "/login?" + new URLSearchParams({ next: afterSignInPath(returnTo) });
 }

@@ -15,6 +15,11 @@ const { safeReturnPath, isProtectedPath, signInPath } = await import(
   "data:text/javascript;base64," +
     Buffer.from(outputFiles[0].text).toString("base64")
 );
+test("signing out on the reset form never resumes it on login", () => {
+  for (const path of ["/settings/reset-password", "/settings/reset-password/?from=email", "/settings/reset-password?tab=2"]) {
+    assert.equal(signInPath(path), "/login?next=%2Fdashboard");
+  }
+});
 test("all learning pages and nested attempts are protected, public routes stay public", () => {
   for (const path of [
     "/dashboard",

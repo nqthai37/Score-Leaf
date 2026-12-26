@@ -5,12 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useStudy } from "./study-provider";
 import { authCallbackUrl, authOriginRedirect } from "@/lib/site-url";
+import { afterSignInPath } from "@/lib/auth-navigation";
 export function AuthPage({
-  nextPath = "/dashboard",
+  nextPath: requestedPath = "/dashboard",
   signInError,
 }: { nextPath?: string; signInError?: string } = {}) {
   const pending = useRef(false);
-  const [mode, setMode] = useState<"login" | "register" | "recover">(signInError && nextPath === "/settings/reset-password" ? "recover" : "login"),
+  const nextPath = afterSignInPath(requestedPath);
+  const [mode, setMode] = useState<"login" | "register" | "recover">(signInError && requestedPath === "/settings/reset-password" ? "recover" : "login"),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [confirm, setConfirm] = useState(""),

@@ -59,6 +59,9 @@ test("email links work in a fresh browser and previews do not redeem them", asyn
   assert.match(await (await submit()).text(), /Email confirmed/);
   form.set("type","magiclink");
   assert.equal((await submit()).headers.get("location"),origin+"/review");
+  form.set("next","/settings/reset-password");
+  assert.equal((await submit()).headers.get("location"),origin+"/dashboard");
+  form.set("next","/review");
   form.set("type","recovery");
   assert.equal((await submit()).headers.get("location"),origin+"/settings/reset-password");
   globalThis.verify = () => ({data:{},error:{code:"otp_expired"}});

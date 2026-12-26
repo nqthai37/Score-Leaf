@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { safeReturnPath } from "@/lib/auth-navigation";
+import { afterSignInPath, safeReturnPath } from "@/lib/auth-navigation";
 
 const reset = "/settings/reset-password";
 const headers = {
@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
   const flowId = params.get("sb_flow_id");
   const { data, error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
   if (error) return failure(request, next, error.code);
-  return redirect(request, "redirectType" in data && data.redirectType === "recovery" ? reset : next);
+  return redirect(request, "redirectType" in data && data.redirectType === "recovery" ? reset : afterSignInPath(next));
 }
 
 export async function POST(request: NextRequest) {
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
   const form = await request.formData();
   const type = form.get("type");
   const hash = form.get("token_hash");
-  const next = type === "recovery" ? reset : safeReturnPath(form.get("next"));
+  const next = type === "recovery" ? reset : afterSignInPath(form.get("next"));
   if (typeof hash !== "string" || !hash || (type !== "signup" && type !== "magiclink" && type !== "recovery")) {
     return failure(request, next);
   }
