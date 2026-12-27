@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import catalog from "@/lib/productive/catalog.json";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useStudy } from "./study-provider";
@@ -246,8 +247,8 @@ export function Practice() {
   return (
     <>
       <Heading
-        title="Find your focus."
-        subtitle="Practice each part or build a session of your own."
+        title="Practice by part"
+        subtitle="Choose a Listening or Reading part, respond to a Writing prompt or record a Speaking answer."
       />
       <Resume />
       <div className="parts-grid">
@@ -284,6 +285,17 @@ export function Practice() {
               name={"Part " + part + " practice"}
               kind="part"
             />
+          </section>
+        ))}
+        {[
+          { skill: "writing", label: "Writing", title: "Email replies and opinion essays" },
+          { skill: "speaking", label: "Speaking", title: "Answer questions and share opinions" },
+        ].map(({ skill, label, title }) => (
+          <section className="panel practice-card" key={skill}>
+            <span className="badge">{label}</span>
+            <h3>{title}</h3>
+            <p>{catalog.prompts.filter((prompt) => prompt.skill === skill).length} prompts</p>
+            <Link className="primary" href={`/${skill}`}>Practice {label} →</Link>
           </section>
         ))}
       </div>
