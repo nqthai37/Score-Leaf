@@ -38,7 +38,9 @@ export function Navigation() {
         aria-label={open ? "Close navigation" : "Open navigation"}
         onClick={() => setOpen((value) => !value)}
       >
-        {open ? "×" : "☰"}
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="2">
+          <path d={open ? "M5 5l14 14M19 5 5 19" : "M2 5h20M2 12h20M2 19h20"} />
+        </svg>
       </button>
       {open && (
         <button
@@ -64,7 +66,7 @@ export function Navigation() {
           />
           Score<span>Leaf</span>
         </Link>
-        <div className="workspace-label">YOUR STUDY SPACE</div>
+        <div className="workspace-label">Student portal</div>
         <nav aria-label="Main navigation">
           {navigation.map((item) => {
             const active =
@@ -86,26 +88,20 @@ export function Navigation() {
               </Link>
             );
           })}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="mini-book">✦</div>
-          <strong>Small steps. Real progress.</strong>
-          <p>Your next opportunity starts with today’s practice.</p>
           <Link
-            className="text-btn"
+            className={pathname.startsWith("/settings") ? "active" : ""}
+            aria-current={pathname === "/settings" ? "page" : undefined}
             href="/settings"
             onClick={() => setOpen(false)}
           >
-            ⚙ Study preferences
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h5m4 0h9M3 17h10m4 0h4" />
+              <circle cx="10" cy="7" r="2" />
+              <circle cx="15" cy="17" r="2" />
+            </svg>
+            Study preferences
           </Link>
-        </div>
-        <div className="profile">
-          <span className="avatar">Y</span>
-          <div>
-            <b>Your learning journey</b>
-            <small>Your personal study space</small>
-          </div>
-        </div>
+        </nav>
       </aside>
     </>
   );
@@ -114,7 +110,7 @@ export function Breadcrumb() {
   const pathname = usePathname();
   return (
     <div className="breadcrumb">
-      My workspace <span>/</span>
+      <span>ScoreLeaf &nbsp; /</span>
       <b>{pageLabel(pathname)}</b>
     </div>
   );

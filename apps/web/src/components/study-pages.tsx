@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import catalog from "@/lib/productive/catalog.json";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useStudy } from "./study-provider";
 import { Recording } from "./recording";
 import { PasswordSettings } from "./password-settings";
+import catalog from "@/lib/productive/catalog.json";
 import {
   bank,
   tests,
@@ -18,23 +18,7 @@ import {
 } from "@/lib/learning";
 import domain from "@/generated/core.js";
 import { createDailyPractice } from "@/generated/daily-plan.js";
-export function Heading({
-  title,
-  subtitle,
-}: {
-  title: string;
-  subtitle: string;
-}) {
-  return (
-    <div className="page-title">
-      <div>
-        <div className="eyebrow">YOUR STUDY SPACE</div>
-        <h1>{title}</h1>
-        <p className="sub">{subtitle}</p>
-      </div>
-    </div>
-  );
-}
+import { PageHeading } from "./page-heading";
 export function StartLink({
   ids,
   name,
@@ -50,7 +34,7 @@ export function StartLink({
 }) {
   return (
     <Link
-      className="primary"
+      className={kind === "set" && mode === "learning" ? "secondary" : "primary"}
       href={
         "/practice/session?" +
         new URLSearchParams({
@@ -62,7 +46,7 @@ export function StartLink({
         })
       }
     >
-      Start practice →
+      {mode === "timed" ? "Timed test" : kind === "set" ? "Practice" : "Start practice →"}
     </Link>
   );
 }
@@ -115,6 +99,14 @@ export function DailyCard() {
     activeDays: days,
     timezone: timezone(),
   });
+  const reasons = new Map<string, Set<number>>();
+  if (plan.status === "ready") {
+    for (const { part, reason } of plan.groups) {
+      const parts = reasons.get(reason.text) ?? new Set<number>();
+      parts.add(part);
+      reasons.set(reason.text, parts);
+    }
+  }
   return (
     <section className="panel daily-card">
       <div className="eyebrow">YOUR NEXT SESSION</div>
@@ -135,9 +127,10 @@ export function DailyCard() {
       {plan.status === "ready" && (
         <>
           <ul>
-            {plan.groups.slice(0, 4).map((g) => (
-              <li key={g.id}>
-                Part {g.part} · {g.reason.text}
+            {Array.from(reasons, ([reason, parts]) => (
+              <li key={reason}>
+                <strong>{parts.size === 1 ? "Part" : "Parts"} {Array.from(parts).join(", ")}</strong>
+                {" · "}{reason}
               </li>
             ))}
           </ul>
@@ -160,26 +153,27 @@ export function Dashboard() {
   const stats = domain.performance(progress.history, bank);
   return (
     <>
-      <Heading
-        title="A little better, every day."
-        subtitle="Build your TOEIC routine, one focused session at a time."
+      <PageHeading
+        eyebrow="Study overview"
+        title="Your TOEIC dashboard"
+        description="Build your TOEIC routine, one focused session at a time."
       />
       <section className="hero">
         <div className="hero-copy">
-          <div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div>
-          <h2>Make room for your next opportunity.</h2>
+          <div className="eyebrow">Listening &amp; Reading</div>
+          <h2>Practice at <em>your own pace.</em></h2>
           <p>
             {progress.weeks} weeks · {progress.minutes} minutes a day · target{" "}
             {progress.target}
           </p>
           <Link className="primary" href="/practice">
-            Let’s practice →
+            Choose a part →
           </Link>
         </div>
         <div className="hero-art">
           <img
-            src="/illustrations/study-books.svg"
-            alt="Books and a growing plant"
+            src="/illustrations/campus.svg"
+            alt=""
           />
         </div>
       </section>
@@ -207,7 +201,7 @@ export function Dashboard() {
       ) : (
         <p role="status">Loading your study space…</p>
       )}
-      <div className="parts-grid">
+      <div className="parts-grid shortcuts">
         {[
           "Practice all 7 parts",
           "Try a timed set",
@@ -246,9 +240,10 @@ export function Practice() {
     [mode, setMode] = useState("learning");
   return (
     <>
-      <Heading
+      <PageHeading
+        eyebrow="All four skills"
         title="Practice by part"
-        subtitle="Choose a Listening or Reading part, respond to a Writing prompt or record a Speaking answer."
+        description="Choose a Listening or Reading part, respond to a Writing prompt or record a Speaking answer."
       />
       <Resume />
       <div className="parts-grid">
@@ -271,8 +266,7 @@ export function Practice() {
               }
             </h3>
             <p>
-              {bank.filter((q) => q.part === part).length} questions · groups
-              stay together
+              {bank.filter((q) => q.part === part).length} questions
             </p>
             <StartLink
               ids={domain
@@ -374,9 +368,10 @@ export function Practice() {
 export function Tests() {
   return (
     <>
-      <Heading
-        title="Put your practice together."
-        subtitle="10 original mini tests. 20 questions and 20 minutes per set."
+      <PageHeading
+        eyebrow="Listening & Reading"
+        title="Practice tests"
+        description="10 original mini tests. 20 questions and 20 minutes per set."
       />
       <Resume />
       <div className="practice-grid">
@@ -417,9 +412,10 @@ export function Plan() {
   const { progress } = useStudy();
   return (
     <>
-      <Heading
-        title="Your path, at your pace."
-        subtitle="A practical routine for one to three months of preparation."
+      <PageHeading
+        eyebrow="Study schedule"
+        title="Your study plan"
+        description="A practical routine for one to three months of preparation."
       />
       <DailyCard />
       <div className="week-grid">
@@ -471,9 +467,10 @@ export function Review() {
       .flatMap((g) => g.questions.map((q) => q.id));
   return (
     <>
-      <Heading
-        title="Turn mistakes into progress."
-        subtitle="Revisit the questions that deserve another look."
+      <PageHeading
+        eyebrow="Spaced review"
+        title="Mistake notebook"
+        description="Revisit the questions that deserve another look."
       />
       <section className="panel daily-card">
         <h2>{schedule.due.length} questions due today</h2>
@@ -538,9 +535,10 @@ export function Vocabulary() {
     asset = metadata.vocabulary[index].audio_asset_id;
   return (
     <>
-      <Heading
-        title="Words for the working world."
-        subtitle={`${progress.known.length} / ${vocabulary.length} learned · original workplace examples`}
+      <PageHeading
+        eyebrow="Vocabulary"
+        title="Workplace English"
+        description={`${progress.known.length} / ${vocabulary.length} learned · original workplace examples`}
       />
       <section className="panel vocab-card">
         <span className="badge">
@@ -611,9 +609,10 @@ export function ProgressPage() {
     });
   return (
     <>
-      <Heading
-        title="See how far you’ve come."
-        subtitle="Separate first answers, repeated practice and spaced recall."
+      <PageHeading
+        eyebrow="Study record"
+        title="Your progress"
+        description="Separate first answers, repeated practice and spaced recall."
       />
       <div className="stat-grid">
         {[
@@ -746,9 +745,10 @@ export function Settings() {
   }
   return (
     <>
-      <Heading
-        title="Make this path yours."
-        subtitle="Choose a sustainable routine and keep your learning safe."
+      <PageHeading
+        eyebrow="Account & learning"
+        title="Study preferences"
+        description="Choose a sustainable routine and keep your learning safe."
       />
       <section className="panel daily-card">
         <h2>Study preferences</h2>

@@ -186,15 +186,11 @@ export function AuthPage({
           Score<span>Leaf</span>
         </Link>
         <div className="auth-intro-copy">
-          <span className="auth-kicker">SMALL STEPS. REAL PROGRESS.</span>
-          <h1>
-            A small routine.
-            <br />A bigger opportunity.
-          </h1>
+          <span className="auth-kicker">Listening &amp; Reading</span>
+          <h1>TOEIC practice,<br /><em>at your own pace.</em></h1>
           <p>
-            Turn 1–3 months of preparation into a steady routine. Practice
-            listening, reading and the skills you want to strengthen — at your
-            own pace.
+            Follow a 4, 8 or 12-week study plan. Listen to conversations,
+            practise reading and revisit mistakes as you go.
           </p>
           <div className="auth-highlights">
             <div>
@@ -210,32 +206,15 @@ export function AuthPage({
               <span>practice sets</span>
             </div>
           </div>
-          <ul className="auth-benefits">
-            <li>
-              <span>✓</span> Faye & Dmitri conversations, at your listening pace
-            </li>
-            <li>
-              <span>✓</span> 4, 8 or 12-week plans with spaced review
-            </li>
-            <li>
-              <span>✓</span> Save your place and track your daily progress
-            </li>
-          </ul>
         </div>
-        <div className="auth-intro-bottom">
-          <img
-            src="/illustrations/study-books.svg"
-            alt="Books beside a growing plant"
-          />
-          <p>Your next chapter starts here.</p>
-        </div>
+        <img className="campus" src="/illustrations/campus.svg" width="800" height="240" alt="" />
         <small>Independent practice · Not affiliated with ETS</small>
       </section>
       <section className="auth-form-side">
         <div className="auth-form-card">
-          <span className="auth-step">YOUR PERSONAL STUDY SPACE</span>
+          <span className="auth-step">Student portal</span>
           <h2>
-            {mode === "recover" ? "Reset your password" : mode === "login" ? "Welcome back." : "Start your next chapter."}
+            {mode === "recover" ? "Reset your password" : mode === "login" ? "Welcome back." : "Create an account."}
           </h2>
           <p className="auth-description">
             {mode === "recover" ? "Enter your account email to request a reset link." : mode === "login"
@@ -382,7 +361,6 @@ export function AuthPage({
             </form>
           </details>
         </div>
-        <span className="auth-form-footer">A little better, every day. ✦</span>
       </section>
     </div>
   );

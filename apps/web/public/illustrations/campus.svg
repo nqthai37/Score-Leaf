@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" fill="none" stroke="#e3c58c" stroke-width="1.2" stroke-linejoin="round">
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" stroke-width=".6"/></pattern>
+    <g id="bay">
+      <path d="M0 207v-88h44v88M0 124h44M0 163h44m-44 4h44M11 155v-24h22v24zm11 0v-24m-11 9h22M11 201v-19a11 11 0 0 1 22 0v19zm11 0v-30m-11 11h22"/>
+      <path d="M7 158h30M7 128h30M8 204h28"/>
+    </g>
+    <g id="wing">
+      <path fill="url(#hatch)" d="M14 115 44 89h245v26z"/>
+      <path d="M10 119v-4h280M37 89h252M62 89V73h14v16M59 73v-4h20v4zM10 207h280M6 211h284"/>
+      <use href="#bay" x="18"/><use href="#bay" x="62"/><use href="#bay" x="106"/><use href="#bay" x="150"/><use href="#bay" x="194"/><use href="#bay" x="238"/>
+    </g>
+    <g id="column">
+      <path d="M0 130h24v5H0zM3 135l3 6-2 56h16l-2-56 3-6M6 141h12M2 197h20v5H2zM9 144v50m6-50v50"/>
+    </g>
+    <g id="tree" fill="#103e37">
+      <path d="M0 211v-31q-20 10-24-7t4-24q-10-17 3-28-5-13 6-20Q-5 74 3 78q7 3 10 26 12 5 8 26 10 4 5 25 12 30-20 26v30z"/>
+      <path d="M3 210v-96m0 49 14-20M3 151l-13-23m13 47-16-15m16-31 8-13"/>
+    </g>
+  </defs>
+  <use href="#wing"/><use href="#wing" transform="translate(800) scale(-1 1)"/>
+  <path d="M338 88V68h124v20M330 68h140l-6-6H336zM344 62Q348 25 388 17h24q40 8 44 45zM362 62q1-35 29-45m47 45q-1-35-29-45M385 62l11-45m19 45-11-45M392 17V9h16v8m-8-8V0M348 86V69m12 12V69m80 12V69m12 17V69"/>
+  <path d="M259 119 400 71l141 48zM284 115l116-39 116 39zM268 119v11h264v-11M268 125h264M270 202h260v5H270zM263 207h274v5H263zM256 212h288v5H256z"/>
+  <circle cx="400" cy="98" r="12"/><path d="M400 89v9l6 3"/>
+  <path fill="url(#hatch)" d="M292 201v-70h216v70z"/>
+  <g fill="#103e37">
+    <use href="#column" x="270"/><use href="#column" x="312"/><use href="#column" x="354"/><use href="#column" x="422"/><use href="#column" x="464"/><use href="#column" x="506"/>
+    <path d="M384 202v-39a16 16 0 0 1 32 0v39zM384 164h32m-16 0v38"/>
+  </g>
+  <use href="#tree" x="54"/><use href="#tree" x="218"/><use href="#tree" x="582"/><use href="#tree" x="746"/>
+  <path d="M0 217h800m-763 6h243m240 0h243m-474 3h222M192 232h96m224 0h96M110 51q9-4 16 5 4-10 15-10M148 34q7-3 13 4 4-8 11-8m422 14q8-3 14 5 3-9 14-9"/>
+</svg>

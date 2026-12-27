@@ -10,6 +10,7 @@ export const navigation = [
 export function pageLabel(pathname: string): string {
   if (pathname === "/writing") return "Writing";
   if (pathname === "/speaking") return "Speaking";
+  if (pathname === "/settings/reset-password") return "Reset password";
   if (pathname.startsWith("/practice/")) return "Practice session";
   return (
     navigation.find((item) => item.href === pathname)?.label ??
