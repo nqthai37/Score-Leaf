@@ -19,3 +19,4 @@ __pycache__/
 *.py[cod]
 
 .pages/
+apps/web/public/whisper/

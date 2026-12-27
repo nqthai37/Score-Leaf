@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import catalog from "@/lib/productive/catalog.json";
 import { SpeakingRecorder } from "./speaking-recorder";
+import { LocalGrade } from "./local-grade";
 type Prompt = typeof catalog.prompts[number];
 type Grade = {total:number; criteria:{criterionId:string;score:number;reason:string;evidence:string}[];strengths:string[];nextSteps:string[];exampleRevision:string};
 type Row = {id:string;prompt_id:string;status:string;created_at:string;audio_path:string|null;audio_deleted:boolean;body:string|null;transcript:string|null;result:Grade|null};
@@ -57,6 +58,7 @@ function Exercise({owner,prompt,onSaved,grading}:{owner:string;grading:boolean;p
  }
  return <article><h2>{titles[prompt.kind]}</h2><p>{prompt.prompt}</p>
  {prompt.skill==="writing"?<><label>Your response<textarea rows={10} maxLength={30000} value={body} disabled={busy} onChange={e=>{setBody(e.target.value);localStorage.setItem(key,e.target.value);if(!deadline){const end=Date.now()+prompt.seconds*1000;setDeadline(end);localStorage.setItem(key+"-end",String(end));}}}/></label><small>{count} / 1500 words · {seconds?Math.floor(seconds/60)+"m "+seconds%60+"s":"Time is up"}</small></>:<SpeakingRecorder prompt={prompt} disabled={busy} onClip={value=>{setClip(value);id.current="";uploaded.current=false;}}/>}
+ <LocalGrade owner={owner} prompt={prompt} body={body} clip={clip} locked={busy}/>
  <details>
    <summary>Review your response</summary>
    {catalog.rubric[prompt.kind as keyof typeof catalog.rubric].map(([name, weight]) => (

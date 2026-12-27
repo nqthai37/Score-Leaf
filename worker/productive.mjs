@@ -52,7 +52,8 @@ async function grade(job) {
   if(!unwrap(await db.rpc('reserve_productive_cost',{p_max:0.05,p_cap:5}))) {
     return update(job,{status:'Budget paused',lease:null});
   }
-  const weights=catalog.rubric[prompt.kind as keyof typeof catalog.rubric];
+  const weights=catalog.rubric[prompt.kind];
+  if (!weights) throw Error("Unknown rubric");
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',signal:AbortSignal.timeout(90000),
     headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},
     body:JSON.stringify({model,store:false,max_output_tokens:2400,reasoning:{effort:'low'},

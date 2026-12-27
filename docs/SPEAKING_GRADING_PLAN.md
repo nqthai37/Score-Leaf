@@ -1,5 +1,13 @@
 # Kế hoạch chấm Speaking trên ScoreLeaf
 
+## Bản miễn phí đang triển khai
+
+Vào Practice by part, chọn Writing hoặc Speaking. Score writing kiểm tra bài viết. Score recording chạy Whisper tiny.en trên thiết bị rồi kiểm tra bản chép lời. Có thể sửa văn bản và chọn Score transcript. Nếu không tải được mô hình, người dùng có thể tự nhập lại lời mình đã nói. Tải mô hình từ Hugging Face cần mạng lần đầu. Bộ chấm cục bộ không gửi bản thu hoặc bài làm đến dịch vụ chấm.
+
+Quy tắc trong `apps/web/src/lib/productive/score.ts` dùng dấu hiệu từ ngữ theo từng đề, cấu trúc, một số mẫu lỗi ngữ pháp và độ đa dạng từ. Kết quả chỉ là ước tính luyện tập. Bộ chấm có thể bỏ sót lỗi hoặc không nhận ra cách diễn đạt tương đương. Mỗi tiêu chí tối đa 1/4 khi thiếu dấu hiệu đúng chủ đề, 2/4 khi quá ngắn, lặp nhiều hoặc thiếu dấu hiệu câu hoàn chỉnh. Chỉ lưu 10 điểm mới nhất mỗi đề theo tài khoản trên trình duyệt. Bản nháp Writing vẫn lưu riêng như trước.
+
+Các bước dùng VPS và chấm AI phía máy chủ bên dưới thuộc giai đoạn tiếp theo. Bản miễn phí không yêu cầu quyền beta, khóa API hoặc bật PRODUCTIVE_GRADING.
+
 ## Mục tiêu bản đầu
 
 Học viên chọn Speaking trong Practice by part, thu âm, nghe lại, nộp bài và nhận điểm luyện tập trên 100. Có thể đóng tab và xem lại kết quả sau khi đăng nhập. Phạm vi ban đầu gồm 5 câu trả lời ngắn và 5 câu nêu quan điểm trong catalog hiện tại.

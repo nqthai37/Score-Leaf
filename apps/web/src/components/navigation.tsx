@@ -69,7 +69,8 @@ export function Navigation() {
           {navigation.map((item) => {
             const active =
               pathname === item.href ||
-              (item.href === "/practice" && pathname.startsWith("/practice/"));
+              (item.href === "/practice" && (pathname.startsWith("/practice/") ||
+                pathname === "/writing" || pathname === "/speaking"));
             return (
               <Link
                 key={item.href}
