@@ -1,0 +1,207 @@
+/* Study navigation and account controls */
+#sidebar {
+  background: var(--forest);
+  color: var(--paper);
+  padding: 26px 14px 16px;
+  overflow-y: auto;
+  border: none;
+}
+#sidebar .brand { margin-left: 12px; font-size: 26px; }
+#sidebar .brand-logo { padding: 3px; background: var(--paper); border-radius: 50%; }
+#sidebar .brand span, #sidebar .workspace-label { color: var(--gold); }
+#sidebar .workspace-label {
+  margin: 28px 14px 12px;
+  border-top: 1px solid #ffffff38;
+  padding-top: 20px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+#sidebar nav { gap: 4px; }
+#sidebar nav a {
+  padding: 10px 11px;
+  min-height: 44px;
+  color: #e1ebe6;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 3px;
+  border-left: 3px solid transparent;
+}
+#sidebar nav a:hover { background: #ffffff12; }
+#sidebar nav a.active {
+  color: white;
+  background: #ffffff1c;
+  border-color: var(--gold);
+  font-weight: 700;
+}
+#sidebar nav a.active svg { color: var(--gold); }
+#sidebar nav svg { flex: none; }
+#sidebar nav a:last-child { margin-top: 16px; }
+#sidebar :focus-visible, .hero :focus-visible { outline-color: var(--gold); }
+#sidebar::after {
+  content: "";
+  margin-top: auto;
+  background: url(/illustrations/campus.svg) center bottom / 135% auto no-repeat;
+  opacity: .65;
+  flex: 0 0 104px;
+}
+.shell header { background: #fffdf8; height: 72px; font-size: 14px; }
+.shell .breadcrumb span { color: var(--muted); margin: 0 12px 0 0; }
+.shell .breadcrumb b { font-weight: 600; color: var(--forest); }
+.profile-trigger { border-color: var(--line); border-radius: 6px; }
+.profile-trigger-copy b { font-size: 13px; }
+.profile-trigger-copy small { font-size: 12px; color: var(--muted); }
+.profile-avatar, .profile-avatar.large { color: var(--paper); background: var(--forest); }
+.shell footer { font-size: 12px; color: var(--muted); }
+.shell main { max-width: 1250px; overflow-wrap: anywhere; }
+.shell :is(.primary, .secondary, .studio button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  min-height: 44px;
+  text-align: center;
+  line-height: 1.4;
+}
+.shell .secondary { color: var(--green); border-color: #9eafa6; }
+.shell .secondary:hover { background: #edf2ec; }
+.shell .primary:hover, .studio button:hover { background: var(--forest); }
+.shell .link { color: var(--green); text-underline-offset: 4px; }
+.shell .text-btn { font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.shell .page-title { margin-bottom: 24px; }
+.shell .sub { font-size: 15px; margin: 0; }
+.shell .eyebrow, .shell .badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  font: 700 12px/1.5 "Segoe UI", Arial, sans-serif;
+  letter-spacing: .12em;
+  background: transparent;
+  color: var(--bronze);
+  padding: 0;
+}
+.page-title .eyebrow::before, .hero .eyebrow::before {
+  content: "";
+  width: 32px;
+  border-top: 1px solid currentColor;
+}
+.shell h2 { font-size: 26px; line-height: 1.25; }
+.shell h3 { font-size: 21px; line-height: 1.3; }
+.shell :is(.panel, .studio article) { border-radius: 5px; }
+.shell :is(.daily-card, .week-card, .vocab-card, .studio article) { border-top: 3px solid var(--forest); }
+.daily-card .eyebrow, .resume-panel .eyebrow { margin-bottom: 8px; }
+.shell :is(.week-card p, .week-card ul, .review-item p, .explanation, .history-row, .part-stat span) {
+  font-size: 15px;
+  color: var(--muted);
+}
+.shell li::marker { color: var(--bronze); }
+.daily-card ul { padding-left: 20px; }
+.shell .note { font-size: 13px; }
+.shell .history-row { gap: 14px; }
+.shell .part-stat + .part-stat { border-top: 1px solid var(--line); }
+
+/* Overview and practice catalogue */
+.shell .hero {
+  background: var(--forest);
+  color: var(--paper);
+  border: none;
+  min-height: 0;
+}
+.shell .hero .eyebrow, .hero h2 em { color: var(--gold); }
+.shell .hero h2 { font-size: clamp(30px, 2.9vw, 42px); font-weight: 400; }
+.shell .hero p { color: #e2ede5; max-width: none; font-size: 15px; }
+.shell .hero .primary { background: var(--paper); color: var(--forest); }
+.shell .hero .primary:hover { background: var(--gold); }
+.shell .hero-art { width: 41%; height: auto; bottom: 5%; right: 0; opacity: .8; }
+.shell .hero-art img { display: block; height: auto; }
+.shell .stat { padding: 18px; display: flex; flex-direction: column; }
+.shell .stat small { font-size: 14px; margin-bottom: 10px; }
+.shell .stat strong { margin: auto 0 0; font-size: 32px; color: var(--forest); line-height: 1.1; }
+.shell :is(.parts-grid, .practice-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+}
+.shell .practice-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--bronze);
+}
+.shell .practice-card p { margin: 0 0 16px; min-height: 0; font-size: 15px; }
+.shell .practice-card h3:first-child { margin-top: 0; }
+.shell .practice-card > :last-child { margin-top: auto; }
+.shell .practice-card small { margin-bottom: 20px; font-size: 13px; }
+.shell .practice-card .settings-actions { gap: 8px; }
+.practice-card .settings-actions :is(.primary, .secondary) { flex: 1; margin: 0; padding: 11px 6px; }
+.shell .shortcuts a:hover { border-color: var(--green); }
+
+/* Forms, reading and recording */
+.shell main label { font-size: 14px; font-weight: 600; color: var(--ink); min-width: 0; }
+.shell main :is(input, select, textarea) {
+  border: 1px solid #89958d;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 400;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+}
+.shell .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+.shell .studio { max-width: 900px; }
+.shell .studio article { padding: clamp(18px, 3vw, 32px); }
+.studio article h2:first-child { margin-top: 0; }
+.studio article h2 + p, .studio textarea { font: 18px/1.7 var(--serif); }
+.studio textarea { margin: 10px 0; resize: vertical; color: var(--ink); }
+.studio label select { margin: 8px 0 0; }
+.studio button { background: var(--green); color: white; margin: 6px 12px 6px 0; padding: 12px 16px; }
+.studio [role="alert"] { color: #913d32; }
+.shell .vocab-card .badge { justify-content: center; }
+.shell .vocab-card h2 { font-size: clamp(32px, 4vw, 48px); }
+.shell .vocab-card > p { font: 19px/1.6 var(--serif); color: var(--ink); }
+.shell .vocab-actions, .shell .quiz-top, .shell .quiz-actions { flex-wrap: wrap; }
+.shell .recording, .shell .explanation { background: var(--paper); border-radius: 4px; }
+.shell .quiz-top { gap: 12px; font-size: 14px; }
+.shell .question-text { font: 600 22px/1.5 var(--serif); letter-spacing: 0; }
+.shell .answer { font-size: 16px; }
+.shell .answer:not(:disabled):hover { border-color: var(--green); }
+.shell .question-nav button { min-width: 44px; }
+.shell .transcript summary { padding: 10px 0; color: var(--green); }
+
+@media (max-height: 760px) {
+  #sidebar::after { display: none; }
+  #sidebar .workspace-label { margin-top: 16px; padding-top: 12px; }
+  #sidebar nav { gap: 1px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  #sidebar { padding-inline: 8px; }
+  #sidebar nav a { font-size: 13px; gap: 8px; }
+  .shell :is(.stat-grid, .week-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .shell .hero .hero-copy { max-width: 100%; padding: 24px; }
+  .shell .hero-art { display: none; }
+  .shell .week-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  #mobile-menu { top: 10px; left: 10px; width: 44px; height: 44px; background: #fffdf8; }
+  #mobile-menu svg { display: block; margin: auto; }
+  #mobile-menu[aria-expanded="true"] { left: auto; right: 12px; }
+  .shell header { height: 64px; position: sticky; top: 0; z-index: 2; padding-right: 12px; }
+  .shell main :focus { scroll-margin-top: 76px; }
+  .shell .breadcrumb { font-size: 14px; max-width: none; }
+  .shell .breadcrumb span, .profile-trigger-copy { display: none; }
+  .shell .profile-popover { max-width: calc(100vw - 42px); }
+  .shell .history-row { font-size: 13px; gap: 8px; }
+  .shell .stat { padding: 14px; }
+  .shell .daily-card, .shell .vocab-card { padding: 18px; }
+  .shell .vocab-actions { gap: 8px; }
+  .shell .vocab-actions .primary { order: -1; flex-basis: 100%; }
+  .shell .vocab-actions .secondary { flex: 1; padding-inline: 8px; }
+  .shell .recording { padding: 10px; }
+  .shell .quiz-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .shell .quiz-actions button { padding-inline: 6px; }
+  .shell .quiz-actions button:nth-child(2):not(:last-child) {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+}

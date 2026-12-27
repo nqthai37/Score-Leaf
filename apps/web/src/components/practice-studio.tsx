@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import catalog from "@/lib/productive/catalog.json";
+import { PageHeading } from "./page-heading";
 import { SpeakingRecorder } from "./speaking-recorder";
 type Prompt = typeof catalog.prompts[number];
 type Grade = {total:number; criteria:{criterionId:string;score:number;reason:string;evidence:string}[];strengths:string[];nextSteps:string[];exampleRevision:string};
@@ -18,7 +19,14 @@ export function PracticeStudio({owner,skill,grading}:{owner:string;grading:boole
  } void load(); const timer=setInterval(load,4000);return()=>{alive=false;clearInterval(timer);};
  },[db,skill,session,grading]);
  const row=rows.find(r=>r.id===active);
- return <section className="studio"><h1>{skill==="writing"?"Writing practice":"Speaking practice"}</h1>
+ return <section className="studio">
+ <PageHeading
+   eyebrow="Practice studio"
+   title={skill === "writing" ? "Writing practice" : "Speaking practice"}
+   description={skill === "writing"
+     ? "Choose a prompt. The timer starts when you begin writing."
+     : "Choose a prompt, record your response and listen back."}
+ />
  <label>Practice prompt<select value={selected.id} onChange={e=>{select(prompts.find(p=>p.id===e.target.value)!);start(session+1);}}>{prompts.map(p=><option key={p.id} value={p.id}>{titles[p.kind]} · {p.id.split("-")[1]}</option>)}</select></label>
  <Exercise grading={grading} key={selected.id+session} prompt={selected} owner={owner} onSaved={id=>{setNotice("Submitted for grading.");setActive(id);setPlay("");start(session+1);}}/>
  {grading && <>
